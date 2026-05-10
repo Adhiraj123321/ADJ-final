@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ADJ Store">
+<title>ADJ Store</title>
+<style>
+:root{
+  --bg:#f2f2f7;--surface:#fff;--text:#000;--text2:rgba(60,60,67,.8);--text3:rgba(60,60,67,.55);
+  --sep:rgba(60,60,67,.12);--tint:#007aff;--fill1:rgba(120,120,128,.2);--fill2:rgba(120,120,128,.1);
+  --green:#34c759;--red:#ff3b30;--orange:#ff9500;--nav-bg:rgba(242,242,247,.9);
+  --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+}
+[data-dark]{
+  --bg:#1c1c1e;--surface:#2c2c2e;--text:#fff;--text2:rgba(235,235,245,.8);--text3:rgba(235,235,245,.5);
+  --sep:rgba(84,84,88,.55);--fill1:rgba(120,120,128,.36);--fill2:rgba(120,120,128,.2);
+  --nav-bg:rgba(28,28,30,.9);--shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif}
+body{display:flex;flex-direction:column;transition:background .2s,color .2s}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,44px);background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.33px solid var(--sep);flex-shrink:0}
+.nav-bar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:44px;position:relative}
+.nav-center{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;pointer-events:none;white-space:nowrap;color:var(--text)}
+.nbtn{background:none;border:none;color:var(--tint);font-size:15px;cursor:pointer;font-family:inherit;padding:6px 0;min-width:44px}
+.nbtn.r{text-align:right}
+.nav-large{font-size:34px;font-weight:700;letter-spacing:-.5px;padding:2px 16px 6px;line-height:1.1}
+.nav-sub{font-size:13px;color:var(--text3);padding:0 16px 10px}
+
+/* SUMMARY */
+.sum-row{display:flex;gap:10px;padding:12px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex-shrink:0}
+.sum-row::-webkit-scrollbar{display:none}
+.scard{background:var(--surface);border-radius:14px;padding:12px 14px;min-width:90px;flex-shrink:0;box-shadow:var(--shadow)}
+.scard-icon{font-size:18px;margin-bottom:5px}
+.scard-val{font-size:24px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.scard-lbl{font-size:11px;color:var(--text3);margin-top:2px;font-weight:500}
+.g{color:#34c759}.r{color:#ff3b30}.o{color:#ff9500}.b{color:#007aff}
+
+/* SEGMENT */
+.seg-wrap{padding:0 16px 10px;flex-shrink:0}
+.seg{background:var(--fill1);border-radius:9px;padding:2px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
+.seg-i{border-radius:7px;padding:6px 2px;text-align:center;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;transition:all .15s;user-select:none}
+.seg-i.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08)}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* SECTION */
+.sec{padding:0 16px;margin-bottom:4px}
+.sec-hdr{font-size:13px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;padding:16px 4px 6px;display:flex;align-items:center;gap:6px}
+.bdot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* CARD GROUP */
+.cg{background:var(--surface);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+
+/* ROW */
+.row{display:flex;align-items:center;gap:10px;padding:11px 14px;position:relative;transition:background .1s}
+.row::after{content:'';position:absolute;bottom:0;left:54px;right:0;height:.33px;background:var(--sep)}
+.row:last-child::after{display:none}
+.row:active{background:var(--fill2)}
+.ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ri{flex:1;min-width:0}
+.rn{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs{font-size:12px;color:var(--text3);margin-top:1px}
+
+/* STEPPER */
+.pa{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sb{width:30px;height:30px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:300;cursor:pointer;transition:transform .1s,opacity .1s;line-height:1;flex-shrink:0}
+.sb:active{transform:scale(.88);opacity:.7}
+.sb.m{background:rgba(255,59,48,.12);color:#ff3b30}
+.sb.p{background:rgba(52,199,89,.12);color:#34c759}
+.sb:disabled{opacity:.25;pointer-events:none}
+.sw{text-align:center;min-width:34px}
+.sv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.sv.ok{color:#34c759}.sv.wn{color:#ff9500}.sv.lo{color:#ff3b30}
+.sl{font-size:10px;color:var(--text3)}
+.delbtn{font-size:13px;color:#ff3b30;background:none;border:none;cursor:pointer;font-family:inherit;padding:4px 8px 4px 0;flex-shrink:0}
+
+/* HISTORY */
+.day-sum{background:var(--surface);border-radius:10px;box-shadow:var(--shadow);padding:10px 14px;margin-bottom:8px;display:flex;gap:16px;align-items:center}
+.ds-stat{text-align:center}
+.ds-val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.ds-lbl{font-size:10px;color:var(--text3);font-weight:500;margin-top:1px}
+.ds-div{width:.5px;background:var(--sep);align-self:stretch}
+.ds-list{flex:1;display:flex;flex-direction:column;gap:4px}
+.ds-item{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* HISTORY LOG ROWS */
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 14px;position:relative}
+.lrow::after{content:'';position:absolute;bottom:0;left:54px;right:0;height:.33px;background:var(--sep)}
+.lrow:last-child::after{display:none}
+.lico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.lico.add{background:rgba(52,199,89,.12)}.lico.sold{background:rgba(255,59,48,.12)}
+.li{flex:1;min-width:0}
+.ln{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt{font-size:11px;color:var(--text3);margin-top:1px}
+.lq{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.lq.add{color:#34c759}.lq.sold{color:#ff3b30}
+
+/* EMPTY */
+.empty{padding:60px 20px;text-align:center;color:var(--text3)}
+.empty-i{font-size:48px;margin-bottom:14px}
+.empty-t{font-size:17px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.empty-s{font-size:14px;line-height:1.5}
+
+/* FORM */
+.fc{background:var(--surface);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.fr{display:flex;align-items:center;padding:12px 14px;gap:10px;position:relative}
+.fr::after{content:'';position:absolute;bottom:0;left:14px;right:0;height:.33px;background:var(--sep)}
+.fr:last-child::after{display:none}
+.fl{font-size:15px;color:var(--text);flex-shrink:0;min-width:60px}
+.fi{flex:1;background:none;border:none;outline:none;font-size:15px;color:var(--text);font-family:inherit;text-align:right}
+.fi::placeholder{color:var(--text3)}
+.bchip{padding:6px 14px;border-radius:30px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid transparent;background:var(--fill1);color:var(--text2);transition:all .15s;user-select:none;flex-shrink:0}
+.arow{display:flex;align-items:center;padding:13px 14px;cursor:pointer;position:relative;transition:background .1s}
+.arow::after{content:'';position:absolute;bottom:0;left:14px;right:0;height:.33px;background:var(--sep)}
+.arow:last-child::after{display:none}
+.arow:active{background:var(--fill2)}
+.at{font-size:15px;font-weight:500}
+.as{font-size:12px;color:var(--text3);margin-top:1px}
+.ai{font-size:20px;margin-left:auto}
+.abtn{width:100%;padding:14px;border-radius:12px;background:var(--tint);color:#fff;font-size:15px;font-weight:600;border:none;cursor:pointer;font-family:inherit;margin-top:10px;transition:opacity .15s}
+.abtn:active{opacity:.75}
+.obtn{width:100%;padding:14px;border-radius:12px;background:var(--surface);color:var(--tint);border:1.5px solid var(--tint);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;transition:opacity .15s}
+.obtn:active{opacity:.75}
+
+/* ACTION SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.sheet{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:14px 20px calc(env(safe-area-inset-bottom,0px) + 28px);animation:sUp .26s ease both}
+@keyframes sUp{from{transform:translateY(110%)}to{transform:translateY(0)}}
+.s-handle{width:36px;height:4px;background:var(--fill1);border-radius:4px;margin:0 auto 18px}
+.s-badge{display:block;width:fit-content;padding:4px 12px;border-radius:30px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:0 auto 8px}
+.s-badge.add{background:rgba(52,199,89,.12);color:#34c759}
+.s-badge.sold{background:rgba(255,59,48,.12);color:#ff3b30}
+.s-title{font-size:20px;font-weight:700;text-align:center;margin-bottom:4px}
+.s-sub{font-size:14px;color:var(--text3);text-align:center;margin-bottom:18px}
+.s-step{display:flex;align-items:center;justify-content:center;gap:28px;margin:0 0 24px}
+.sqb{width:54px;height:54px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;transition:transform .1s}
+.sqb:active{transform:scale(.88)}
+.sqb.m{background:rgba(255,59,48,.12);color:#ff3b30}
+.sqb.p{background:rgba(52,199,89,.12);color:#34c759}
+.s-num{font-size:54px;font-weight:700;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.scfm{width:100%;padding:15px;border-radius:13px;border:none;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.scfm:active{opacity:.75}
+.scfm.add{background:#34c759;color:#fff}
+.scfm.sold{background:#ff3b30;color:#fff}
+.sccl{width:100%;padding:14px;background:var(--fill1);border:none;border-radius:13px;font-size:16px;font-weight:500;color:var(--text);cursor:pointer;font-family:inherit;margin-top:8px}
+
+/* CONFIRM DIALOG */
+.cdlg{background:var(--surface);border-radius:14px;width:calc(100% - 64px);max-width:320px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.2);text-align:center;padding:20px 20px 0}
+.cdlg-t{font-size:17px;font-weight:600;margin-bottom:8px}
+.cdlg-s{font-size:14px;color:var(--text3);line-height:1.5;margin-bottom:16px}
+.cdlg-btns{display:flex;border-top:.5px solid var(--sep)}
+.cdlg-btn{flex:1;padding:14px;background:none;border:none;font-size:16px;cursor:pointer;font-family:inherit;color:var(--tint)}
+.cdlg-btn.red{color:#ff3b30;font-weight:600}
+.cdlg-btn:first-child{border-right:.5px solid var(--sep)}
+.cdlg-ovl{align-items:center;justify-content:center}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(40,40,40,.92);color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:500;opacity:0;transition:all .22s;pointer-events:none;z-index:400;white-space:nowrap;backdrop-filter:blur(12px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+[data-dark] .toast{background:rgba(90,90,90,.95)}
+
+/* INSTALL BANNER */
+#install-screen{position:fixed;inset:0;z-index:999;background:#f2f2f7;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:env(safe-area-inset-bottom,20px)}
+#install-screen .ib-bg{position:absolute;inset:0;background:linear-gradient(180deg,#e8f4ff 0%,#f2f2f7 60%)}
+#install-screen .ib-card{position:relative;background:#fff;border-radius:24px 24px 0 0;width:100%;padding:28px 24px 32px;box-shadow:0 -4px 30px rgba(0,0,0,.1)}
+.ib-app{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.ib-icon{width:60px;height:60px;border-radius:15px;background:linear-gradient(135deg,#007aff,#00c6ff);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,122,255,.3)}
+.ib-app-info{}
+.ib-app-name{font-size:20px;font-weight:700;color:#000}
+.ib-app-sub{font-size:13px;color:rgba(60,60,67,.6);margin-top:2px}
+.ib-steps{display:flex;flex-direction:column;gap:14px;margin-bottom:28px}
+.ib-step{display:flex;align-items:center;gap:14px}
+.ib-num{width:30px;height:30px;border-radius:50%;background:#007aff;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ib-step-text{flex:1}
+.ib-step-title{font-size:15px;font-weight:600;color:#000}
+.ib-step-sub{font-size:13px;color:rgba(60,60,67,.6);margin-top:1px}
+.ib-share-ico{display:inline-block;width:22px;height:22px;vertical-align:middle;margin:0 2px -2px}
+.ib-arrow{text-align:center;font-size:36px;margin-bottom:6px;animation:bounce .8s infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(8px)}}
+.ib-dismiss{width:100%;padding:14px;border-radius:13px;background:rgba(120,120,128,.15);border:none;font-size:15px;font-weight:500;color:rgba(60,60,67,.7);cursor:pointer;font-family:inherit}
+.ib-note{font-size:12px;color:rgba(60,60,67,.45);text-align:center;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="nav" id="nav">
+  <div class="nav-bar">
+    <button class="nbtn" id="left-btn" onclick="leftTap()">Edit</button>
+    <span class="nav-center" id="nav-center" style="display:none">ADJ Store</span>
+    <button class="nbtn r" onclick="toggleTheme()"><span id="theme-ico">🌙</span></button>
+  </div>
+  <div class="nav-large" id="page-title">ADJ Store</div>
+  <div class="nav-sub" id="page-sub"></div>
+</div>
+
+<div class="sum-row" id="sum-row">
+  <div class="scard"><div class="scard-icon">📦</div><div class="scard-val g" id="sv-stock">0</div><div class="scard-lbl">In Stock</div></div>
+  <div class="scard"><div class="scard-icon">🛒</div><div class="scard-val r" id="sv-sold">0</div><div class="scard-lbl">Sold Today</div></div>
+  <div class="scard"><div class="scard-icon">⚠️</div><div class="scard-val o" id="sv-low">0</div><div class="scard-lbl">Low / Empty</div></div>
+  <div class="scard"><div class="scard-icon">🏷️</div><div class="scard-val b" id="sv-items">0</div><div class="scard-lbl">Products</div></div>
+</div>
+
+<div class="seg-wrap">
+  <div class="seg">
+    <div class="seg-i on" id="sg-inventory" onclick="switchTab('inventory')">📦 Stock</div>
+    <div class="seg-i"    id="sg-log"       onclick="switchTab('log')">📋 History</div>
+    <div class="seg-i"    id="sg-manage"    onclick="switchTab('manage')">⚙️ Manage</div>
+  </div>
+</div>
+
+<div class="scroll" id="scroll">
+  <div id="tab-inventory"></div>
+  <div id="tab-log"     style="display:none"></div>
+  <div id="tab-manage"  style="display:none"></div>
+</div>
+
+<!-- Qty Sheet -->
+<div class="overlay" id="qty-modal" onclick="if(event.target===this)closeQty()">
+  <div class="sheet">
+    <div class="s-handle"></div>
+    <div class="s-badge add" id="s-badge">ADD STOCK</div>
+    <div class="s-title" id="s-title">Product</div>
+    <div class="s-sub"   id="s-sub">0 cans in stock</div>
+    <div class="s-step">
+      <button class="sqb m" onclick="dq(-1)">−</button>
+      <div class="s-num" id="s-num">1</div>
+      <button class="sqb p" onclick="dq(1)">+</button>
+    </div>
+    <button class="scfm add" id="s-cfm" onclick="doAction()">Add to Inventory</button>
+    <button class="sccl" onclick="closeQty()">Cancel</button>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="overlay cdlg-ovl" id="cfm-modal">
+  <div class="cdlg">
+    <div class="cdlg-t" id="cfm-title">Confirm</div>
+    <div class="cdlg-s" id="cfm-sub">Are you sure?</div>
+    <div class="cdlg-btns">
+      <button class="cdlg-btn" onclick="cfmCancel()">Cancel</button>
+      <button class="cdlg-btn red" id="cfm-ok" onclick="cfmOk()">Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- INSTALL SCREEN -->
+<div id="install-screen" style="display:none">
+  <div class="ib-bg"></div>
+  <div class="ib-card">
+    <div class="ib-app">
+      <div class="ib-icon">🥤</div>
+      <div class="ib-app-info">
+        <div class="ib-app-name">ADJ Store</div>
+        <div class="ib-app-sub">Drink Inventory · Works offline</div>
+      </div>
+    </div>
+    <div class="ib-steps">
+      <div class="ib-step">
+        <div class="ib-num">1</div>
+        <div class="ib-step-text">
+          <div class="ib-step-title">Tap the Share button <svg style="width:20px;height:20px;vertical-align:middle;margin-left:2px" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-4"/><polyline points="12 2 12 15"/><polyline points="8 6 12 2 16 6"/></svg></div>
+          <div class="ib-step-sub">The box-with-arrow icon at the bottom of Safari</div>
+        </div>
+      </div>
+      <div class="ib-step">
+        <div class="ib-num">2</div>
+        <div class="ib-step-text">
+          <div class="ib-step-title">Tap "Add to Home Screen"</div>
+          <div class="ib-step-sub">Scroll down in the share sheet to find it</div>
+        </div>
+      </div>
+      <div class="ib-step">
+        <div class="ib-num">3</div>
+        <div class="ib-step-text">
+          <div class="ib-step-title">Tap "Add" to confirm</div>
+          <div class="ib-step-sub">ADJ Store icon will appear on your home screen</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:32px;margin-bottom:8px;animation:bounce .9s infinite alternate">↓</div>
+    <button class="ib-dismiss" onclick="dismissInstall()">Skip — Open App Anyway</button>
+    <div class="ib-note">Once added, the app works fully offline.<br>All data is saved on this device only.</div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const DEFAULT_BRANDS=[
+  {id:'monster',label:'Monster',  color:'#00a844',emoji:'🟢'},
+  {id:'coke',   label:'Coca-Cola',color:'#cc0000',emoji:'🔴'},
+  {id:'alani',  label:'Alani Nu', color:'#d4559e',emoji:'🩷'},
+  {id:'other',  label:'Other',    color:'#d4780a',emoji:'🟠'},
+];
+const DEFAULTS=[
+  {id:'d1', name:'Monster Original',      brand:'monster',stock:0,sold:0},
+  {id:'d2', name:'Monster Mango Loco',    brand:'monster',stock:0,sold:0},
+  {id:'d3', name:'Monster Zero Ultra',    brand:'monster',stock:0,sold:0},
+  {id:'d4', name:'Monster Ultra Sunrise', brand:'monster',stock:0,sold:0},
+  {id:'d5', name:'Monster Pipeline Punch',brand:'monster',stock:0,sold:0},
+  {id:'d6', name:'Coca-Cola Classic',     brand:'coke',   stock:0,sold:0},
+  {id:'d7', name:'Coke Zero',             brand:'coke',   stock:0,sold:0},
+  {id:'d8', name:'Alani Nu Pink Slush',   brand:'alani',  stock:0,sold:0},
+  {id:'d9', name:'Alani Nu Blue Slush',   brand:'alani',  stock:0,sold:0},
+  {id:'d10',name:'Alani Nu Breezeberry',  brand:'alani',  stock:0,sold:0},
+];
+const EMOJI_OPTS=['🟢','🔴','🩷','🟠','🔵','🟡','🟣','⚫','🤍','💚','🧡','💜','❤️','🩵','🔶','🌟'];
+const KEY='adjstore_v1';
+
+let S={products:[],log:[],brands:[]};
+let M={id:null,act:null,qty:1};
+let selBrand='monster';
+let selEmoji='🔵';
+let selColor='#007aff';
+let curTab='inventory';
+let editMode=false;
+let cfmCb=null;
+
+/* ── STORAGE ── */
+function load(){
+  try{
+    const r=localStorage.getItem(KEY);
+    if(r){
+      S=JSON.parse(r);
+      if(!S.brands) S.brands=[];
+      if(!S.log)    S.log=[];
+    } else {
+      S.products=[];
+      S.brands=[];
+      S.log=[];
+      save();
+    }
+  }catch(e){S={products:[],log:[],brands:[]};save();}
+  selBrand=S.brands[0]?.id||null;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){showToast('⚠️ Save failed');}}
+function uid(){return 'p'+Date.now()+Math.random().toString(36).slice(2,5);}
+
+/* ── BRAND HELPERS ── */
+function getBrand(id){return S.brands.find(b=>b.id===id)||{id,label:id,color:'#888888',emoji:'🔵'};}
+function brandBg(hex){
+  const r=parseInt(hex.slice(1,3),16)||0,g=parseInt(hex.slice(3,5),16)||0,b=parseInt(hex.slice(5,7),16)||0;
+  return `rgba(${r},${g},${b},.12)`;
+}
+
+/* ── THEME ── */
+function toggleTheme(){
+  const d=document.documentElement.hasAttribute('data-dark');
+  d?document.documentElement.removeAttribute('data-dark'):document.documentElement.setAttribute('data-dark','');
+  document.getElementById('theme-ico').textContent=d?'🌙':'☀️';
+  localStorage.setItem('adj_theme',d?'light':'dark');
+}
+(function(){
+  const t=localStorage.getItem('adj_theme')||'light';
+  if(t==='dark'){document.documentElement.setAttribute('data-dark','');document.getElementById('theme-ico').textContent='☀️';}
+})();
+
+/* ── CONFIRM DIALOG ── */
+function showConfirm(title,sub,okLabel,cb){
+  document.getElementById('cfm-title').textContent=title;
+  document.getElementById('cfm-sub').textContent=sub;
+  document.getElementById('cfm-ok').textContent=okLabel||'Confirm';
+  cfmCb=cb;
+  document.getElementById('cfm-modal').classList.add('on');
+}
+function cfmOk(){document.getElementById('cfm-modal').classList.remove('on');if(cfmCb)cfmCb();cfmCb=null;}
+function cfmCancel(){document.getElementById('cfm-modal').classList.remove('on');cfmCb=null;}
+
+/* ── TABS ── */
+const TITLES={inventory:'ADJ Store',log:'History',manage:'Manage'};
+function switchTab(name){
+  curTab=name;editMode=false;
+  ['inventory','log','manage'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'block':'none';
+    document.getElementById('sg-'+t).classList.toggle('on',t===name);
+  });
+  document.getElementById('page-title').textContent=TITLES[name];
+  document.getElementById('nav-center').textContent=TITLES[name];
+  const lb=document.getElementById('left-btn');
+  if(name==='inventory'){lb.textContent='Edit';lb.style.visibility='visible';}
+  else{lb.textContent='';lb.style.visibility='hidden';}
+  document.getElementById('sum-row').style.display=name==='manage'?'none':'flex';
+  document.getElementById('scroll').scrollTop=0;
+  if(name==='inventory') renderInventory();
+  else if(name==='log')  renderLog();
+  else                   renderManage();
+  updateSummary();
+}
+function leftTap(){
+  if(curTab!=='inventory')return;
+  editMode=!editMode;
+  document.getElementById('left-btn').textContent=editMode?'Done':'Edit';
+  renderInventory();
+}
+
+/* ── SUMMARY ── */
+function updateSummary(){
+  const today=new Date().toLocaleDateString('en-CA');
+  const totalStock=S.products.reduce((a,p)=>a+p.stock,0);
+  const soldToday=S.log.filter(e=>e.act==='sold'&&e.date===today).reduce((a,e)=>a+e.qty,0);
+  const low=S.products.filter(p=>p.stock===0||p.stock<=3).length;
+  document.getElementById('sv-stock').textContent=totalStock;
+  document.getElementById('sv-sold').textContent=soldToday;
+  document.getElementById('sv-low').textContent=low;
+  document.getElementById('sv-items').textContent=S.products.length;
+  const now=new Date();
+  document.getElementById('page-sub').textContent=now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+}
+
+/* ── INVENTORY ── */
+function sc(n){return n===0?'lo':n<=3?'wn':'ok';}
+function renderInventory(){
+  const grouped=new Map();
+  S.brands.forEach(b=>grouped.set(b.id,[]));
+  S.products.forEach(p=>{
+    const key=S.brands.find(b=>b.id===p.brand)?p.brand:S.brands[0]?.id||'other';
+    if(!grouped.has(key))grouped.set(key,[]);
+    grouped.get(key).push(p);
+  });
+  let h='';
+  grouped.forEach((prods,br)=>{
+    if(!prods.length)return;
+    const b=getBrand(br);
+    const bg=brandBg(b.color);
+    h+=`<div class="sec"><div class="sec-hdr"><span class="bdot" style="background:${b.color}"></span>${b.label}</div><div class="cg">`;
+    prods.forEach(p=>{
+      const cls=sc(p.stock);
+      const del=editMode?`<button class="delbtn" onclick="confirmDelProd('${p.id}')">Remove</button>`:'';
+      h+=`<div class="row">
+        <div class="ico" style="background:${bg}">${b.emoji}</div>
+        <div class="ri"><div class="rn">${esc(p.name)}</div><div class="rs">Sold today: ${todaySold(p.id)}</div></div>
+        ${del}
+        <div class="pa">
+          <button class="sb m" onclick="openQty('${p.id}','sold')" ${p.stock===0?'disabled':''}>−</button>
+          <div class="sw"><div class="sv ${cls}">${p.stock}</div><div class="sl">cans</div></div>
+          <button class="sb p" onclick="openQty('${p.id}','add')">+</button>
+        </div>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+  if(!S.products.length) h=`<div class="empty"><div class="empty-i">📦</div><div class="empty-t">No products yet</div><div class="empty-s">Go to Manage tab to add drinks</div></div>`;
+  document.getElementById('tab-inventory').innerHTML=h;
+}
+function todaySold(pid){
+  const today=new Date().toLocaleDateString('en-CA');
+  return S.log.filter(e=>e.pid===pid&&e.act==='sold'&&e.date===today).reduce((a,e)=>a+e.qty,0);
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ── HISTORY ── */
+function fmtDate(d){
+  try{
+    const today=new Date().toLocaleDateString('en-CA');
+    const yesterday=new Date(Date.now()-86400000).toLocaleDateString('en-CA');
+    if(d===today)return'Today';
+    if(d===yesterday)return'Yesterday';
+    const [y,m,day]=d.split('-');
+    return new Date(+y,+m-1,+day).toLocaleDateString('en-CA',{weekday:'long',month:'short',day:'numeric'});
+  }catch{return d;}
+}
+function renderLog(){
+  if(!S.log.length){
+    document.getElementById('tab-log').innerHTML=`<div class="empty"><div class="empty-i">📋</div><div class="empty-t">No activity yet</div><div class="empty-s">Add stock or record a sale to see history</div></div>`;
+    return;
+  }
+  /* group by date */
+  const byDate=new Map();
+  [...S.log].reverse().forEach(e=>{
+    const d=e.date||'Unknown';
+    if(!byDate.has(d))byDate.set(d,[]);
+    byDate.get(d).push(e);
+  });
+  let h='';
+  byDate.forEach((entries,date)=>{
+    const totalSold=entries.filter(e=>e.act==='sold').reduce((a,e)=>a+e.qty,0);
+    const totalAdded=entries.filter(e=>e.act==='add').reduce((a,e)=>a+e.qty,0);
+
+    /* club: aggregate per product per date */
+    const prodMap=new Map(); /* pid -> {name,brand,totalSold,totalAdded,times[]} */
+    entries.forEach(e=>{
+      if(!prodMap.has(e.pid)) prodMap.set(e.pid,{name:e.pname||'Unknown',brand:e.pbrand||'other',totalSold:0,totalAdded:0,times:[]});
+      const pm=prodMap.get(e.pid);
+      if(e.act==='sold'){pm.totalSold+=e.qty;}
+      else{pm.totalAdded+=e.qty;}
+      pm.times.push(e.time);
+    });
+
+    /* day summary card */
+    const summaryItems=[...prodMap.values()].slice(0,4).map(pm=>{
+      const parts=[];
+      if(pm.totalSold) parts.push(`<span class="r">−${pm.totalSold}</span>`);
+      if(pm.totalAdded) parts.push(`<span class="g">+${pm.totalAdded}</span>`);
+      return `<div class="ds-item"><span class="bdot" style="background:${getBrand(pm.brand).color}"></span><span style="overflow:hidden;text-overflow:ellipsis;flex:1">${esc(pm.name)}</span> ${parts.join(' ')}</div>`;
+    }).join('');
+
+    h+=`<div class="sec"><div class="sec-hdr">${fmtDate(date)}</div>
+      <div class="day-sum">
+        <div class="ds-stat"><div class="ds-val r">${totalSold}</div><div class="ds-lbl">Sold</div></div>
+        <div class="ds-div"></div>
+        <div class="ds-stat"><div class="ds-val g">${totalAdded}</div><div class="ds-lbl">Added</div></div>
+        <div class="ds-div"></div>
+        <div class="ds-list">${summaryItems||'<span style="font-size:12px;color:var(--text3)">No entries</span>'}</div>
+      </div>`;
+
+    /* clubbed rows per product */
+    h+=`<div class="cg">`;
+    prodMap.forEach((pm,pid)=>{
+      const p=S.products.find(x=>x.id===pid);
+      const b=getBrand(pm.brand||(p?.brand)||'other');
+      const bg=brandBg(b.color);
+      const timeStr=pm.times.length>1?`${pm.times[pm.times.length-1]} – ${pm.times[0]}`:(pm.times[0]||'');
+      if(pm.totalSold>0){
+        h+=`<div class="lrow">
+          <div class="lico sold" style="background:${brandBg('#ff3b30')}">${b.emoji}</div>
+          <div class="li"><div class="ln">${esc(pm.name)}</div><div class="lt">Sold · ${timeStr}</div></div>
+          <div class="lq sold">−${pm.totalSold}</div>
+        </div>`;
+      }
+      if(pm.totalAdded>0){
+        h+=`<div class="lrow">
+          <div class="lico add" style="background:${brandBg('#34c759')}">${b.emoji}</div>
+          <div class="li"><div class="ln">${esc(pm.name)}</div><div class="lt">Restocked · ${timeStr}</div></div>
+          <div class="lq add">+${pm.totalAdded}</div>
+        </div>`;
+      }
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById('tab-log').innerHTML=h;
+}
+
+/* ── MANAGE ── */
+function brandChipsHtml(){
+  return S.brands.map(b=>{
+    const on=b.id===selBrand;
+    const bg=on?brandBg(b.color):'var(--fill1)';
+    const border=on?`1.5px solid ${b.color}`:'1.5px solid transparent';
+    const col=on?b.color:'var(--text2)';
+    return `<div class="bchip" id="bch-${b.id}" style="background:${bg};border:${border};color:${col}" onclick="pickBrand('${b.id}',this)">${b.emoji} ${esc(b.label)}</div>`;
+  }).join('');
+}
+function renderManage(){
+  /* products list */
+  let prodRows='';
+  if(S.products.length){
+    S.products.forEach(p=>{
+      const b=getBrand(p.brand);
+      prodRows+=`<div class="row">
+        <div class="ico" style="background:${brandBg(b.color)}">${b.emoji}</div>
+        <div class="ri"><div class="rn">${esc(p.name)}</div><div class="rs">${esc(b.label)} · ${p.stock} in stock</div></div>
+        <button class="delbtn" onclick="confirmDelProd('${p.id}')">Remove</button>
+      </div>`;
+    });
+  } else {
+    prodRows=`<div style="padding:16px 14px;color:var(--text3);font-size:14px">No products yet</div>`;
+  }
+
+  /* brands list */
+  let brandRows='';
+  if(S.brands.length){
+    S.brands.forEach(b=>{
+      const count=S.products.filter(p=>p.brand===b.id).length;
+      brandRows+=`<div class="row">
+        <div class="ico" style="background:${brandBg(b.color)};font-size:20px">${b.emoji}</div>
+        <div class="ri">
+          <div class="rn">${esc(b.label)}</div>
+          <div class="rs" style="display:flex;align-items:center;gap:5px">
+            <span style="width:9px;height:9px;border-radius:50%;background:${b.color};display:inline-block;flex-shrink:0"></span>
+            ${b.color} · ${count} product${count!==1?'s':''}
+          </div>
+        </div>
+        <button class="delbtn" onclick="confirmDelBrand('${b.id}')" ${count>0?'style="opacity:.4;pointer-events:none"':''}>Remove</button>
+      </div>`;
+    });
+  } else {
+    brandRows=`<div style="padding:16px 14px;color:var(--text3);font-size:14px">No brands yet — add one below</div>`;
+  }
+
+  /* emoji grid */
+  const emojiGrid=EMOJI_OPTS.map(e=>{
+    const on=e===selEmoji;
+    return `<div onclick="pickEmoji('${e}',this)" id="emi-${encodeURIComponent(e)}" style="width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;background:${on?'var(--fill1)':'transparent'};outline:${on?'2px solid var(--tint)':'none'};outline-offset:1px">${e}</div>`;
+  }).join('');
+
+  document.getElementById('tab-manage').innerHTML=`
+    <div class="sec">
+      <div class="sec-hdr">Add New Product</div>
+      <div class="fc">
+        <div class="fr"><div class="fl">Name</div><input class="fi" id="prd-name" placeholder="e.g. Monster Ripper"></div>
+        <div class="fr" style="flex-direction:column;align-items:flex-start;gap:8px">
+          <div style="font-size:13px;color:var(--text3);font-weight:500">Brand</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="bchip-wrap">${brandChipsHtml()}</div>
+        </div>
+        <div class="fr"><div class="fl">Stock</div><input class="fi" id="prd-stock" type="number" min="0" placeholder="0"></div>
+      </div>
+      <button class="abtn" onclick="addProd()">Add Product</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hdr">Add New Brand</div>
+      <div class="fc">
+        <div class="fr"><div class="fl">Name</div><input class="fi" id="br-name" placeholder="e.g. Red Bull"></div>
+        <div class="fr" style="flex-direction:column;align-items:flex-start;gap:8px">
+          <div style="font-size:13px;color:var(--text3);font-weight:500">Pick Emoji</div>
+          <div style="display:grid;grid-template-columns:repeat(8,36px);gap:4px" id="emoji-grid">${emojiGrid}</div>
+        </div>
+        <div class="fr">
+          <div class="fl">Color</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-left:auto">
+            <span id="br-hex" style="font-size:13px;color:var(--text3)">${selColor}</span>
+            <input type="color" id="br-color" value="${selColor}" style="width:40px;height:30px;border:none;border-radius:8px;cursor:pointer;padding:0;background:none">
+          </div>
+        </div>
+      </div>
+      <button class="obtn" onclick="addBrand()">+ Add Brand</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hdr">Brands (${S.brands.length})</div>
+      <div class="cg">${brandRows}</div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr">Products (${S.products.length})</div>
+      <div class="cg">${prodRows}</div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr">Actions</div>
+      <div class="fc">
+        <div class="arow" onclick="doResetSales()">
+          <div><div class="at">Reset Today's Sales</div><div class="as">Clears sold-today, keeps stock levels</div></div>
+          <div class="ai" style="color:#ff9500">↺</div>
+        </div>
+        <div class="arow" onclick="doClearAll()">
+          <div><div class="at" style="color:#ff3b30">Clear All Data</div><div class="as">Resets everything — cannot be undone</div></div>
+          <div class="ai" style="color:#ff3b30">🗑</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:28px"></div>`;
+
+  /* color input live binding */
+  const ci=document.getElementById('br-color');
+  const ch=document.getElementById('br-hex');
+  if(ci&&ch) ci.addEventListener('input',()=>{selColor=ci.value;ch.textContent=ci.value;});
+}
+
+function pickBrand(br,el){
+  selBrand=br;
+  document.querySelectorAll('#bchip-wrap .bchip').forEach(c=>{
+    c.style.background='var(--fill1)';c.style.border='1.5px solid transparent';c.style.color='var(--text2)';
+  });
+  const b=getBrand(br);
+  el.style.background=brandBg(b.color);el.style.border=`1.5px solid ${b.color}`;el.style.color=b.color;
+}
+
+function pickEmoji(e,el){
+  selEmoji=e;
+  document.querySelectorAll('#emoji-grid div').forEach(d=>{d.style.background='transparent';d.style.outline='none';});
+  el.style.background='var(--fill1)';el.style.outline='2px solid var(--tint)';el.style.outlineOffset='1px';
+}
+
+/* ── CRUD ── */
+function addProd(){
+  const name=document.getElementById('prd-name').value.trim();
+  if(!name){showToast('⚠️ Enter a product name');return;}
+  const stock=Math.max(0,parseInt(document.getElementById('prd-stock').value)||0);
+  S.products.push({id:uid(),name,brand:selBrand,stock,sold:0});
+  /* log initial stock if >0 */
+  if(stock>0){
+    const now=new Date();
+    S.log.push({pid:S.products[S.products.length-1].id,pname:name,pbrand:selBrand,act:'add',qty:stock,
+      time:now.toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),date:now.toLocaleDateString('en-CA')});
+  }
+  save();renderManage();updateSummary();showToast('✅ '+name+' added');
+  document.getElementById('prd-name').value='';
+  document.getElementById('prd-stock').value='';
+}
+
+function confirmDelProd(id){
+  const p=S.products.find(x=>x.id===id);
+  if(!p)return;
+  showConfirm('Remove Product','Remove "'+p.name+'" from inventory?','Remove',()=>{
+    S.products=S.products.filter(x=>x.id!==id);
+    save();
+    showToast('Removed');
+    if(curTab==='manage') renderManage();
+    else renderInventory();
+    updateSummary();
+  });
+}
+
+function addBrand(){
+  const name=document.getElementById('br-name').value.trim();
+  if(!name){showToast('⚠️ Enter a brand name');return;}
+  /* duplicate check — case insensitive */
+  const exists=S.brands.some(b=>b.label.toLowerCase()===name.toLowerCase());
+  if(exists){showToast('⚠️ "'+name+'" brand already exists');return;}
+  const id='br'+Date.now();
+  S.brands.push({id,label:name,color:selColor,emoji:selEmoji});
+  selBrand=id;
+  save();renderManage();showToast('✅ '+name+' brand added');
+  document.getElementById('br-name').value='';
+}
+
+function confirmDelBrand(id){
+  const b=getBrand(id);
+  if(S.products.some(p=>p.brand===id)){showToast('⚠️ Remove all "'+b.label+'" products first');return;}
+  showConfirm('Remove Brand','Remove brand "'+b.label+'"?','Remove',()=>{
+    S.brands=S.brands.filter(x=>x.id!==id);
+    if(selBrand===id) selBrand=S.brands[0]?.id||null;
+    save();renderManage();showToast('"'+b.label+'" brand removed');
+  });
+}
+
+/* ── QTY SHEET ── */
+function openQty(id,act){
+  const p=S.products.find(x=>x.id===id);
+  if(!p)return;
+  M={id,act,qty:1};
+  document.getElementById('s-num').textContent='1';
+  document.getElementById('s-badge').textContent=act==='add'?'ADD STOCK':'MARK AS SOLD';
+  document.getElementById('s-badge').className='s-badge '+act;
+  document.getElementById('s-title').textContent=p.name;
+  document.getElementById('s-sub').textContent=`${p.stock} can${p.stock!==1?'s':''} in stock`;
+  const btn=document.getElementById('s-cfm');
+  btn.className='scfm '+act;
+  btn.textContent=act==='add'?'Add to Inventory':'Confirm Sale';
+  document.getElementById('qty-modal').classList.add('on');
+}
+function dq(d){M.qty=Math.max(1,M.qty+d);document.getElementById('s-num').textContent=M.qty;}
+function closeQty(){document.getElementById('qty-modal').classList.remove('on');}
+
+function doAction(){
+  const p=S.products.find(x=>x.id===M.id);
+  if(!p)return;
+  if(M.act==='sold'){
+    if(p.stock<M.qty){showToast('⚠️ Only '+p.stock+' left!');return;}
+    p.stock-=M.qty;
+  } else {
+    p.stock+=M.qty;
+  }
+  const now=new Date();
+  S.log.push({
+    pid:p.id,pname:p.name,pbrand:p.brand,
+    act:M.act,qty:M.qty,
+    time:now.toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),
+    date:now.toLocaleDateString('en-CA')
+  });
+  save();closeQty();
+  showToast(M.act==='add'?`+${M.qty} added to ${p.name}`:`${M.qty} × ${p.name} sold`);
+  renderInventory();updateSummary();
+}
+
+/* ── ACTIONS ── */
+function doResetSales(){
+  showConfirm('Reset Sales','Clear all sold-today counts? Stock levels stay the same.','Reset',()=>{
+    S.products.forEach(p=>p.sold=0);
+    save();renderManage();updateSummary();showToast('✅ Daily sales reset');
+  });
+}
+function doClearAll(){
+  showConfirm('Clear All Data','This will delete all products, brands, and history. Cannot be undone.','Clear All',()=>{
+    localStorage.removeItem(KEY);
+    load();switchTab('inventory');showToast('✅ All data cleared');
+  });
+}
+
+/* ── TOAST ── */
+let _tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),2400);
+}
+
+/* ── BOOT ── */
+load();
+renderInventory();
+updateSummary();
+
+/* ── INSTALL PROMPT ── */
+(function(){
+  /* Only show on iOS, only when NOT already installed as PWA */
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.navigator.standalone===true;
+  const dismissed=localStorage.getItem('adj_install_dismissed');
+  if(isIOS && !isStandalone && !dismissed){
+    document.getElementById('install-screen').style.display='flex';
+  }
+})();
+function dismissInstall(){
+  localStorage.setItem('adj_install_dismissed','1');
+  document.getElementById('install-screen').style.display='none';
+}
+</script>
+</body>
+</html>
